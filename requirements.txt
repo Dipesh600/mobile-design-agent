@@ -1,0 +1,14 @@
+# Mobile Design Pro - Python Dependencies
+
+# Core Dependencies
+Pillow>=10.0.0              # Image processing and color extraction from logos
+requests>=2.31.0            # HTTP requests for API calls
+numpy>=1.24.0               # Numerical operations for color processing
+
+# Optional Dependencies (for local development)
+pytest>=7.4.0               # Testing framework
+black>=23.0.0               # Code formatting
+flake8>=6.0.0               # Linting
+
+# Note: Google Stitch MCP is accessed via npx (Node.js)
+# Install separately: npm install -g @_davideast/stitch-mcp

@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{APP_NAME}} - Live Canvas</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .screen-card {
+            animation: slideIn 0.6s ease-out;
+        }
+
+        .generating {
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .spinner {
+            animation: spin 1s linear infinite;
+        }
+
+        .progress-bar {
+            transition: width 0.5s ease-out;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+    </style>
+</head>
+<body class="p-8">
+    <!-- Header -->
+    <div class="max-w-7xl mx-auto">
+        <div class="bg-white/10 backdrop-blur-lg rounded-2xl p-8 border border-white/20 mb-8">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-4xl font-bold text-white mb-2">{{APP_NAME}}</h1>
+                    <p class="text-white/80 text-lg">{{PLATFORM}} Design - Live Generation</p>
+                </div>
+                <div class="text-right">
+                    <div id="status" class="text-2xl font-bold text-white generating">
+                        🎨 Generating...
+                    </div>
+                    <div id="timer" class="text-white/70 text-sm mt-1">Elapsed: 0s</div>
+                </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="mt-6">
+                <div class="flex justify-between text-white/80 text-sm mb-2">
+                    <span id="progress-text">Initializing...</span>
+                    <span id="progress-count">0 / ?</span>
+                </div>
+                <div class="w-full bg-white/20 rounded-full h-4 overflow-hidden">
+                    <div id="progress-bar" class="progress-bar bg-gradient-to-r from-green-400 to-blue-500 h-full rounded-full" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="grid grid-cols-3 gap-4 mt-6">
+                <div class="bg-white/5 rounded-lg p-4 text-center">
+                    <div id="stat-completed" class="text-3xl font-bold text-white">0</div>
+                    <div class="text-white/70 text-sm">Completed</div>
+                </div>
+                <div class="bg-white/5 rounded-lg p-4 text-center">
+                    <div id="stat-quality" class="text-3xl font-bold text-white">--</div>
+                    <div class="text-white/70 text-sm">Avg Quality</div>
+                </div>
+                <div class="bg-white/5 rounded-lg p-4 text-center">
+                    <div id="stat-platform" class="text-3xl font-bold text-white">{{PLATFORM}}</div>
+                    <div class="text-white/70 text-sm">Platform</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Screens Grid -->
+        <div id="screens-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Screens will be added here dynamically -->
+        </div>
+
+        <!-- Completion Message (Hidden Initially) -->
+        <div id="completion-message" class="hidden bg-white/10 backdrop-blur-lg rounded-2xl p-8 border border-white/20 mt-8">
+            <div class="text-center">
+                <div class="text-6xl mb-4">🎉</div>
+                <h2 class="text-3xl font-bold text-white mb-4">All Screens Generated!</h2>
+                <p class="text-white/80 text-lg mb-6">Your design package is ready</p>
+                <div id="completion-links" class="flex gap-4 justify-center">
+                    <!-- Links will be added here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Logs (Collapsible) -->
+        <div class="mt-8">
+            <button onclick="toggleLogs()" class="bg-white/10 hover:bg-white/20 text-white px-6 py-3 rounded-lg mb-4 transition">
+                📋 View Generation Logs
+            </button>
+            <div id="logs-container" class="hidden bg-black/50 backdrop-blur-lg rounded-lg p-6 border border-white/20 max-h-96 overflow-y-auto">
+                <pre id="logs" class="text-white/80 text-sm font-mono"></pre>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configuration
+        const STATE_URL = '{{STATE_URL}}';
+        const POLL_INTERVAL = 2000; // 2 seconds
+
+        // State
+        let lastScreenCount = 0;
+        let startTime = Date.now();
+        let logsVisible = false;
+
+        // DOM Elements
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+        const progressCount = document.getElementById('progress-count');
+        const statusEl = document.getElementById('status');
+        const screensContainer = document.getElementById('screens-container');
+        const completionMessage = document.getElementById('completion-message');
+        const completionLinks = document.getElementById('completion-links');
+        const logsEl = document.getElementById('logs');
+        const statCompleted = document.getElementById('stat-completed');
+        const statQuality = document.getElementById('stat-quality');
+
+        // Timer
+        setInterval(() => {
+            const elapsed = Math.floor((Date.now() - startTime) / 1000);
+            document.getElementById('timer').textContent = `Elapsed: ${elapsed}s`;
+        }, 1000);
+
+        // Toggle logs
+        function toggleLogs() {
+            logsVisible = !logsVisible;
+            document.getElementById('logs-container').classList.toggle('hidden', !logsVisible);
+        }
+
+        // Add log entry
+        function addLog(message) {
+            const timestamp = new Date().toLocaleTimeString();
+            logsEl.textContent += `[${timestamp}] ${message}\n`;
+            logsEl.scrollTop = logsEl.scrollHeight;
+        }
+
+        // Render new screen
+        function renderScreen(screen, index) {
+            const card = document.createElement('div');
+            card.className = 'screen-card bg-white rounded-2xl shadow-2xl overflow-hidden';
+            card.innerHTML = `
+                <div class="relative group">
+                    <img src="${screen.screenshot_url}"
+                         alt="${screen.title}"
+                         class="w-full h-96 object-cover object-top"
+                         loading="lazy">
+                    <div class="absolute top-4 right-4 bg-green-500 text-white px-3 py-1 rounded-full text-sm font-semibold">
+                        ✓ Ready
+                    </div>
+                </div>
+                <div class="p-6">
+                    <h3 class="text-xl font-bold text-gray-900 mb-2">${screen.title}</h3>
+                    <p class="text-gray-600 text-sm mb-4">Screen ${index + 1}</p>
+                    <div class="flex gap-2">
+                        <a href="${screen.screenshot_url}" target="_blank"
+                           class="flex-1 bg-purple-600 hover:bg-purple-700 text-white py-2 px-4 rounded-lg text-center text-sm font-semibold transition">
+                            🔍 View
+                        </a>
+                        <a href="${screen.html_url}" target="_blank"
+                           class="flex-1 bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded-lg text-center text-sm font-semibold transition">
+                            💾 HTML
+                        </a>
+                    </div>
+                </div>
+            `;
+            screensContainer.appendChild(card);
+            addLog(`✅ Screen ${index + 1} rendered: ${screen.title}`);
+        }
+
+        // Update progress
+        function updateProgress(state) {
+            const completed = state.generated_screens.length;
+            const total = state.total_planned || completed;
+            const percentage = total > 0 ? (completed / total) * 100 : 0;
+
+            progressBar.style.width = `${percentage}%`;
+            progressCount.textContent = `${completed} / ${total}`;
+            statCompleted.textContent = completed;
+
+            if (completed === 0) {
+                progressText.textContent = 'Starting generation...';
+            } else if (completed < total) {
+                progressText.textContent = `Generating screen ${completed + 1}...`;
+            } else {
+                progressText.textContent = 'All screens complete!';
+            }
+
+            // Calculate avg quality
+            if (state.generated_screens.length > 0) {
+                const totalQuality = state.generated_screens.reduce((sum, s) => sum + (s.quality_score || 8.5), 0);
+                const avgQuality = totalQuality / state.generated_screens.length;
+                statQuality.textContent = avgQuality.toFixed(1);
+            }
+        }
+
+        // Show completion
+        function showCompletion(state) {
+            statusEl.textContent = '✅ Complete!';
+            statusEl.classList.remove('generating');
+            completionMessage.classList.remove('hidden');
+
+            // Add links
+            if (state.project_url) {
+                completionLinks.innerHTML += `
+                    <a href="${state.project_url}" target="_blank"
+                       class="bg-white text-purple-600 px-6 py-3 rounded-lg font-semibold hover:bg-gray-100 transition">
+                        🌐 Open in Stitch
+                    </a>
+                `;
+            }
+
+            if (state.download_url) {
+                completionLinks.innerHTML += `
+                    <a href="${state.download_url}"
+                       class="bg-green-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-green-700 transition">
+                        📦 Download Package
+                    </a>
+                `;
+            }
+
+            addLog('🎉 Generation complete!');
+        }
+
+        // Poll state
+        async function pollState() {
+            try {
+                addLog('🔄 Polling for updates...');
+                const response = await fetch(STATE_URL + '?t=' + Date.now());
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+                const state = await response.json();
+                addLog(`📊 State: ${state.generated_screens.length} screens`);
+
+                // Update progress
+                updateProgress(state);
+
+                // Render new screens
+                if (state.generated_screens.length > lastScreenCount) {
+                    const newScreens = state.generated_screens.slice(lastScreenCount);
+                    newScreens.forEach((screen, i) => {
+                        renderScreen(screen, lastScreenCount + i);
+                    });
+                    lastScreenCount = state.generated_screens.length;
+                }
+
+                // Check if complete
+                if (!state.is_running) {
+                    addLog('✅ Generation finished');
+                    showCompletion(state);
+                    return; // Stop polling
+                }
+
+                // Continue polling
+                setTimeout(pollState, POLL_INTERVAL);
+
+            } catch (error) {
+                addLog(`❌ Error: ${error.message}`);
+                // Retry with backoff
+                setTimeout(pollState, POLL_INTERVAL * 2);
+            }
+        }
+
+        // Initialize
+        addLog('🚀 Live canvas initialized');
+        addLog(`📡 Polling ${STATE_URL}`);
+        pollState();
+    </script>
+</body>
+</html>

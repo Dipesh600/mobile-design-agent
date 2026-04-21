@@ -1,0 +1,248 @@
+{
+  "title": "Mobile Design Pro - Public Release",
+  "description": "Generate professional mobile designs with AI. Phase 3 optimized: 3-4x faster, professional quality (8.0+/10).",
+  "fields": [
+    {
+      "name": "stitch_api_key",
+      "label": "🔑 Stitch API Key",
+      "type": "text",
+      "required": true,
+      "placeholder": "AQ.your-api-key-here",
+      "description": "Your Google Stitch API key. [Get it free at labs.google/stitch →](https://labs.google/stitch)",
+      "validator": "function(value) { if (!value) return 'API key is required'; if (!value.startsWith('AQ.')) return 'Invalid API key format. Must start with AQ.'; if (value.length < 20) return 'API key appears too short'; return null; }",
+      "section": "authentication"
+    },
+    {
+      "name": "app_name",
+      "label": "App Name",
+      "type": "text",
+      "required": true,
+      "placeholder": "FoodHub",
+      "description": "Name of your mobile application",
+      "section": "basic_info"
+    },
+    {
+      "name": "platform",
+      "label": "Platform",
+      "type": "dropdown",
+      "required": true,
+      "options": [
+        {
+          "label": "📱 Android (Material Design 3)",
+          "value": "android"
+        },
+        {
+          "label": "🍎 iOS (Human Interface Guidelines)",
+          "value": "ios"
+        }
+      ],
+      "default_value": "android",
+      "description": "Target platform for design generation",
+      "section": "basic_info"
+    },
+    {
+      "name": "app_description",
+      "label": "App Description",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "A modern food delivery app that connects users with local restaurants. Users can browse menus, place orders, track delivery, and save favorites.",
+      "description": "Describe your app's purpose, features, and target users (2-3 sentences)",
+      "section": "basic_info"
+    },
+    {
+      "name": "screen_types",
+      "label": "Screen Types",
+      "type": "text",
+      "required": true,
+      "default_value": "login,home,profile",
+      "placeholder": "login,restaurant_list,restaurant_detail,cart,checkout",
+      "description": "📝 Comma-separated list of screens. Examples: login, signup, home, profile, settings, list, detail, cart, checkout, messages",
+      "section": "basic_info"
+    },
+    {
+      "name": "brand_logo",
+      "label": "📸 Brand Logo (Optional)",
+      "type": "file",
+      "required": false,
+      "description": "Upload your logo for automatic brand color extraction and consistency. Accepts PNG, JPG, SVG (max 5MB)",
+      "accept": ".png,.jpg,.jpeg,.svg",
+      "section": "design_branding"
+    },
+    {
+      "name": "design_examples",
+      "label": "🎨 Design Inspiration (Optional)",
+      "type": "file",
+      "required": false,
+      "description": "Upload design examples or screenshots for style reference (max 3 files, 5MB each)",
+      "accept": ".png,.jpg,.jpeg",
+      "multiple": true,
+      "maxFiles": 3,
+      "section": "design_branding"
+    },
+    {
+      "name": "design_style",
+      "label": "Design Style",
+      "type": "dropdown",
+      "required": false,
+      "options": [
+        {
+          "label": "Modern (Clean, contemporary)",
+          "value": "modern"
+        },
+        {
+          "label": "Minimal (Simple, focused)",
+          "value": "minimal"
+        },
+        {
+          "label": "Bold (Strong, vibrant)",
+          "value": "bold"
+        },
+        {
+          "label": "Elegant (Refined, sophisticated)",
+          "value": "elegant"
+        },
+        {
+          "label": "Playful (Fun, energetic)",
+          "value": "playful"
+        }
+      ],
+      "default_value": "modern",
+      "description": "Overall design aesthetic",
+      "section": "design_branding"
+    },
+    {
+      "name": "primary_color",
+      "label": "Primary Color",
+      "type": "text",
+      "required": false,
+      "default_value": "#2196F3",
+      "placeholder": "#FF6B35",
+      "description": "Brand primary color (hex code). Auto-extracted from logo if provided.",
+      "validator": "function(value) { if (value && !value.match(/^#[0-9A-Fa-f]{6}$/)) return 'Must be valid hex color (e.g., #FF6B35)'; return null; }",
+      "section": "design_branding"
+    },
+    {
+      "name": "theme_mode",
+      "label": "Theme Mode",
+      "type": "dropdown",
+      "required": false,
+      "options": [
+        {
+          "label": "☀️ Light Mode",
+          "value": "LIGHT"
+        },
+        {
+          "label": "🌙 Dark Mode",
+          "value": "DARK"
+        }
+      ],
+      "default_value": "LIGHT",
+      "section": "design_branding"
+    },
+    {
+      "name": "navigation_pattern",
+      "label": "Navigation Pattern",
+      "type": "dropdown",
+      "required": false,
+      "options": [
+        {
+          "label": "Bottom Navigation (Recommended for Android)",
+          "value": "bottom"
+        },
+        {
+          "label": "Tab Bar (Recommended for iOS)",
+          "value": "tabs"
+        },
+        {
+          "label": "Drawer / Hamburger Menu",
+          "value": "drawer"
+        }
+      ],
+      "default_value": "bottom",
+      "section": "design_branding"
+    },
+    {
+      "name": "max_parallel",
+      "label": "⚡ Max Parallel Screens",
+      "type": "number",
+      "required": false,
+      "default_value": 2,
+      "description": "Number of screens to generate simultaneously (1-3). Higher = faster but needs good connection. Recommended: 2",
+      "validator": "function(value) { if (value < 1 || value > 3) return 'Must be between 1 and 3'; return null; }",
+      "section": "advanced"
+    },
+    {
+      "name": "screen_timeout",
+      "label": "⏱️ Screen Timeout (seconds)",
+      "type": "number",
+      "required": false,
+      "default_value": 180,
+      "description": "Max time to wait per screen before timeout (60-600 seconds). Prevents infinite hangs. Recommended: 180s (3 min)",
+      "validator": "function(value) { if (value < 60 || value > 600) return 'Must be between 60 and 600 seconds'; return null; }",
+      "section": "advanced"
+    },
+    {
+      "name": "enable_quality_refinement",
+      "label": "🎨 Enable Quality Refinement",
+      "type": "checkbox",
+      "required": false,
+      "default_value": true,
+      "description": "Apply anti-generic design measures and quality threshold (8.0/10). Creates professional, unique designs. Recommended: ON",
+      "section": "advanced"
+    },
+    {
+      "name": "special_features",
+      "label": "Special Features",
+      "type": "textarea",
+      "required": false,
+      "placeholder": "e.g., Dark mode support, Accessibility features, Animations, Pull-to-refresh",
+      "description": "Any special features or requirements (optional)",
+      "section": "advanced"
+    },
+    {
+      "name": "additional_requirements",
+      "label": "Additional Requirements",
+      "type": "textarea",
+      "required": false,
+      "placeholder": "e.g., WCAG AA compliance, Offline support, Specific component styles",
+      "description": "Any additional design requirements or constraints (optional)",
+      "section": "advanced"
+    }
+  ],
+  "sections": [
+    {
+      "id": "authentication",
+      "title": "🔑 Authentication",
+      "description": "Required for generating designs",
+      "collapsible": false,
+      "collapsed": false
+    },
+    {
+      "id": "basic_info",
+      "title": "📱 Basic Information",
+      "description": "Essential details about your app",
+      "collapsible": false,
+      "collapsed": false
+    },
+    {
+      "id": "design_branding",
+      "title": "🎨 Design & Branding",
+      "description": "Customize the look and feel (optional but recommended)",
+      "collapsible": true,
+      "collapsed": false
+    },
+    {
+      "id": "advanced",
+      "title": "⚙️ Advanced Settings",
+      "description": "Fine-tune performance and quality (optional)",
+      "collapsible": true,
+      "collapsed": true
+    }
+  ],
+  "help": {
+    "getting_started": "**Getting Started:**\n1. Get your free Stitch API key at [labs.google/stitch](https://labs.google/stitch)\n2. Fill in your app details (name, platform, description, screens)\n3. Optionally upload your logo for brand consistency\n4. Click Generate to create professional designs in 8-12 minutes!\n\n**Phase 3 Features:**\n- ⚡ 3-4x faster with parallel generation\n- 🎨 Professional quality (8.0+/10 threshold)\n- ⏱️ Timeout protection (no more hangs)\n- 📊 Real-time progress updates",
+    "api_key": "**How to get a Stitch API key:**\n1. Visit [labs.google/stitch](https://labs.google/stitch)\n2. Sign in with your Google account\n3. Navigate to Settings or API Keys section\n4. Generate a new API key\n5. Copy the key (starts with 'AQ.')\n6. Paste it here\n\n**Your API key will be saved in your browser** for future use (you can clear it anytime).",
+    "screen_types": "**Common Screen Types:**\n\n**Auth:** login, signup, forgot_password, onboarding\n**Core:** home, dashboard, feed, profile, settings\n**E-commerce:** product_list, product_detail, cart, checkout, order_history\n**Social:** feed, post_creation, comments, messages, notifications\n**Content:** article_list, article_detail, search, favorites\n\n**Pro Tip:** Start with 3-5 core screens, you can always add more later!",
+    "quality": "**Quality Refinement** applies 10 anti-generic design principles:\n1. Unique visual identity (not default Material/iOS)\n2. Custom color palettes\n3. Thoughtful typography hierarchy\n4. Intentional spacing rhythm\n5. Brand personality\n6. Micro-details (shadows, gradients)\n7. Visual interest (patterns, illustrations)\n8. Emotional design\n9. Memorable moments\n10. Design system thinking\n\nEach screen is scored across 6 dimensions and refined until it reaches 8.0/10."
+  }
+}
